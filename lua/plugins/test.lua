@@ -3,9 +3,10 @@ return {
   -- The Python, Rust and .NET adapters come from their lang extras; only Jest
   -- needs wiring here.
   -- Default keymaps (from lazyvim.plugins.extras.test.core):
-  --   <leader>tt  → run nearest test
-  --   <leader>tT  → run all tests in file
-  --   <leader>tr  → run last test
+  --   <leader>tt  → run tests in file
+  --   <leader>tT  → run all test files
+  --   <leader>tr  → run nearest test
+  --   <leader>tl  → run last test
   --   <leader>ts  → toggle summary panel
   --   <leader>to  → open test output
   --   <leader>tO  → toggle output panel

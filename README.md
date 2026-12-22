@@ -53,10 +53,12 @@ mv ~/.local/state/nvim{,.bak}
 mv ~/.cache/nvim{,.bak}
 ```
 
-### 2. Clone this repo into `~/.config/nvim`
+### 2. Link the checkout to Neovim
 
 ```sh
-git clone https://github.com/<your-username>/lzvim-config ~/.config/nvim
+mkdir -p ~/projects ~/.config
+git clone https://github.com/A1DS19/lzvim-config.git ~/projects/lzvim-config
+ln -s ~/projects/lzvim-config ~/.config/nvim
 ```
 
 ### 3. Launch Neovim
@@ -65,7 +67,7 @@ git clone https://github.com/<your-username>/lzvim-config ~/.config/nvim
 nvim
 ```
 
-On first launch [lazy.nvim](https://github.com/folke/lazy.nvim) bootstraps itself automatically, then installs all plugins and language servers. This takes a minute or two.
+Skip the clone if the checkout already exists. On first launch [lazy.nvim](https://github.com/folke/lazy.nvim) bootstraps itself automatically, then installs all plugins and language servers. This takes a minute or two.
 
 Once the UI settles, run `:LazyHealth` to verify everything loaded correctly.
 
@@ -79,13 +81,8 @@ After `:LazyHealth` you will likely see a few expected warnings. Here is how to 
 
 ```sh
 # via Mason (inside Neovim)
-:MasonInstall prettier stylua shfmt yamlfmt
+:MasonInstall prettier stylua shfmt yamllint black isort ansible-language-server ansible-lint
 
-# via pip
-pip install black isort yamllint cmake-lint
-
-# via npm (global)
-npm i -g prettier
 ```
 
 ### tree-sitter-cli version mismatch
@@ -192,9 +189,11 @@ These are cosmetic — Neorg skips conflicting keys automatically. If you want N
 
 | Key | Action |
 |---|---|
-| `<leader>tt` | Run nearest test |
-| `<leader>tT` | Run all tests in file |
-| `<leader>tr` | Re-run last test |
+| `<leader>tt` | Run tests in the current file |
+| `<leader>tT` | Run all test files |
+| `<leader>tr` | Run nearest test |
+| `<leader>tl` | Re-run last test |
+| `<leader>ft` | Terminal at project root |
 | `<leader>ts` | Toggle test summary panel |
 | `<leader>to` | Open test output |
 
@@ -216,6 +215,25 @@ These are cosmetic — Neorg skips conflicting keys automatically. If you want N
 All other key bindings follow the [LazyVim defaults](https://www.lazyvim.org/keymaps).
 
 ---
+
+## Project workflows
+
+- Use `<leader>uf` to toggle formatting. Conform uses Biome in configured projects and falls back to Prettier. Python uses Ruff with a Ruff configuration, otherwise isort and Black. Use `:ConformInfo` to check the active formatter.
+- Generate compile commands with CMake. Keep the active database linked at the root when switching presets. Clangd discovers it from source files.
+- Ansible playbooks and role YAML use `yaml.ansible`, ansible-language-server and ansible-lint. Put an `ansible.cfg` or `.ansible-lint` at the project root.
+- Select lines and press `<leader>ar`, or run `:CodexReview` on the current line. Check the file path, lines and diagnostics in the editable draft. Use `q` to discard it or `<leader>as` to confirm and launch the installed Codex CLI. The prompt is passed as a process argument. Redact secrets first.
+
+## Embedded development
+
+Run commands from a project source buffer. `:EmbeddedProject` shows the detected root for ESP-IDF and STM32 projects. Opening a project never flashes a device.
+
+- **Arduino** uses the sketch's `sketch.yaml` with `default_fqbn`. Without that file, set `ARDUINO_FQBN` or use the Uno default. Install the matching core with Arduino CLI and restart the language server when switching boards.
+- **ESP-IDF** uses the active `idf.py` or loads `~/esp/esp-idf/export.sh` inside a child shell. Run `:IdfBuild`, `:IdfFlash /dev/ttyUSB0` or `:IdfMonitor /dev/ttyUSB0`. The port is optional. Flash requests confirmation.
+- **STM32** detection looks for a CubeMX .ioc file or an STM32 linker script. Start `:Stm32Server` with ST-Link connected. Hide the terminal with Ctrl-\ Ctrl-N then `:hide`. Use `:Stm32Debug` to select a build ELF or supply its path. ARM GDB connects to localhost port 4242. Set breakpoints and continue in GDB. Use `load` only when you intend to write firmware. Stop the server when finished.
+
+## Verification
+
+Run `tests/run.sh` with the locked plugins installed. It uses a temporary configuration, disables plugin downloads and checks keymaps, formatting, snippets, project detection and Codex draft scope. Use `:Lazy restore` to return to locked plugin versions.
 
 ## ARM assembly
 
@@ -256,7 +274,7 @@ default_diagnostics = false
 | `:Lazy` | Plugin manager UI |
 | `:LazyHealth` | Health check for all plugins |
 | `:Mason` | LSP / tool installer UI |
-| `:MasonUpdate` | Update all Mason-managed tools |
+| `:MasonUpdate` | Refresh Mason registries |
 | `:LazyGit` | Open LazyGit TUI |
 | `:Oil` | Open current directory as a buffer |
 | `:CMakeGenerate` | Generate CMake build files |
