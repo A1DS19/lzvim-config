@@ -2,6 +2,19 @@
 -- every other project falls through to Prettier.
 local biome_or_prettier = { "biome-check", "prettier", stop_after_first = true }
 
+local function python_formatters(buf)
+  local root = vim.fs.root(buf, { "ruff.toml", ".ruff.toml", "pyproject.toml" })
+  if root then
+    for _, file in ipairs({ "ruff.toml", ".ruff.toml" }) do
+      if vim.fn.filereadable(root .. "/" .. file) == 1 then return { "ruff_format" } end
+    end
+    for _, line in ipairs(vim.fn.readfile(root .. "/pyproject.toml")) do
+      if line:match("^%s*%[tool%.ruff[%.%]]") then return { "ruff_format" } end
+    end
+  end
+  return { "isort", "black" }
+end
+
 return {
   -- ── conform.nvim: async formatting ───────────────────────────────────────
   -- Replaces none-ls for formatting. Install missing tools via Mason or system
@@ -28,7 +41,7 @@ return {
         glsl            = { "clang_format" },
 
         -- ── Scripting ────────────────────────────────────────────────
-        python          = { "isort", "black" },
+        python          = python_formatters,
         sh              = { "shfmt" },
         bash            = { "shfmt" },
         lua             = { "stylua" },
@@ -42,5 +55,5 @@ return {
       },
     },
   },
-  { "mason-org/mason.nvim", opts = { ensure_installed = { "isort" } } },
+  { "mason-org/mason.nvim", opts = { ensure_installed = { "isort", "black", "prettier" } } },
 }

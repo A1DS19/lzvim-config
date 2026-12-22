@@ -34,7 +34,6 @@ return {
             "--completion-style=detailed",
             "--function-arg-placeholders",
             "--fallback-style=llvm",
-            "--compile-commands-dir=build",
             "--pch-storage=memory",
             "--offset-encoding=utf-16",
             -- clangd's routine logging goes to stderr, which Neovim appends to lsp.log
@@ -85,6 +84,14 @@ return {
 
         -- ── Bash (no dedicated LazyVim extra) ─────────────────────────
         bashls = {},
+        ansiblels = {},
+        arduino_language_server = {
+          cmd = function(dispatchers, config)
+            return vim.lsp.rpc.start(require("config.embedded").arduino_cmd(config.root_dir), dispatchers, {
+              cwd = config.root_dir,
+            })
+          end,
+        },
 
         -- ── Lua (lazydev.nvim is already set up by LazyVim) ───────────
         lua_ls = {
@@ -96,24 +103,5 @@ return {
         },
       },
     },
-  },
-
-  -- ── Arduino language server (no official extra) ───────────────────────
-  {
-    "neovim/nvim-lspconfig",
-    opts = function(_, opts)
-      opts.servers = opts.servers or {}
-      opts.servers.arduino_language_server = {
-        cmd = {
-          "arduino-language-server",
-          "-cli-config", vim.fn.expand("~/.arduino15/arduino-cli.yaml"),
-          "-fqbn",  "arduino:avr:uno",
-          "-cli",   "arduino-cli",
-          "-clangd", "clangd",
-        },
-        filetypes = { "arduino" },
-      }
-      return opts
-    end,
   },
 }

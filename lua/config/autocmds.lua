@@ -35,34 +35,14 @@ vim.api.nvim_create_autocmd("VimEnter", {
   end,
 })
 
--- ── Format on save ────────────────────────────────────────────────────────
--- LazyVim has autoformat built-in (toggle with <leader>uf).
--- This autocmd handles filetypes not covered by conform / none-ls primary.
-vim.api.nvim_create_autocmd("BufWritePre", {
+-- Use the Ansible language server only in playbooks and roles.
+vim.filetype.add({
   pattern = {
-    "*.rs", "*.c", "*.cpp", "*.cs",
-    "*.ts", "*.tsx", "*.js", "*.jsx",
-    "*.py", "*.lua",
-    "*.hpp", "*.h",
-    "*.json", "*.yaml", "*.yml", "*.toml",
-    "*.sh", "*.bash",
-    "*.html", "*.css", "*.scss",
-    "*.md",
-    "*.cmake", "CMakeLists.txt", "Makefile", "*.make",
-    "Dockerfile", "*.dockerfile",
-    "*.go", "*.java", "*.php", "*.rb",
-    "*.vim", "*.xml", "*.svg",
-    "*.vert", "*.frag", "*.glsl",
+    [".*/playbooks?/.*%.ya?ml"] = "yaml.ansible",
+    [".*/roles/[^/]+/[^/]+/.*%.ya?ml"] = "yaml.ansible",
+    [".*/playbook%.ya?ml"] = "yaml.ansible",
   },
-  callback = function()
-    vim.lsp.buf.format({ async = false })
-  end,
 })
 
--- Arduino: format on save
-vim.api.nvim_create_autocmd("BufWritePre", {
-  pattern = "*.ino",
-  callback = function()
-    vim.lsp.buf.format({ timeout_ms = 1000 })
-  end,
-})
+require("config.embedded").setup()
+require("config.codex").setup()

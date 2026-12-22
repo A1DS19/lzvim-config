@@ -12,5 +12,5 @@ return {
       },
     },
   },
-  { "mason-org/mason.nvim", opts = { ensure_installed = { "yamllint" } } },
+  { "mason-org/mason.nvim", opts = { ensure_installed = { "yamllint", "ansible-lint" } } },
 }
